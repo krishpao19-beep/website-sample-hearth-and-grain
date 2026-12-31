@@ -26,15 +26,15 @@ export function Header({ totalItems }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-oat/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <a
           href="#top"
-          className="flex items-center gap-2.5 text-espresso hover:text-terracotta transition-colors"
+          className="flex items-center gap-2 sm:gap-2.5 text-espresso hover:text-terracotta transition-colors shrink-0 whitespace-nowrap"
         >
-          <span className="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
             <Wheat className="w-4 h-4" aria-hidden="true" />
           </span>
-          <span className="font-serif text-xl font-semibold tracking-tight">
+          <span className="font-serif text-lg sm:text-xl font-semibold tracking-tight whitespace-nowrap">
             Hearth &amp; Grain
           </span>
         </a>
@@ -51,10 +51,10 @@ export function Header({ totalItems }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href="#preorder"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs sm:text-sm font-medium transition-colors shadow-xs shrink-0 whitespace-nowrap"
           >
             <ShoppingBag className="w-4 h-4" aria-hidden="true" />
             <span>Reserve</span>

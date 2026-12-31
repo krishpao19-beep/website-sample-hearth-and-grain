@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { MenuItem, ProductReview } from '../types';
 import { StarDisplay, StarInput } from './StarRating';
@@ -22,6 +22,13 @@ export function ProductReviewModal({
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const isOpen = Boolean(item);
+
   useEffect(() => {
     setRating(5);
     setAuthor('');
@@ -31,13 +38,60 @@ export function ProductReviewModal({
   }, [item?.id]);
 
   useEffect(() => {
-    if (!item) return;
+    if (!isOpen) return;
+
+    const previousActiveElement = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    closeButtonRef.current?.focus();
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key !== 'Tab' || !modalRef.current) return;
+
+      const focusableSelector =
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const focusable = Array.from(
+        modalRef.current.querySelectorAll<HTMLElement>(focusableSelector)
+      );
+
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !modalRef.current.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !modalRef.current.contains(document.activeElement)
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [item, onClose]);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = previousOverflow;
+      previousActiveElement?.focus();
+    };
+  }, [isOpen]);
 
   if (!item) return null;
 
@@ -81,6 +135,7 @@ export function ProductReviewModal({
       onClick={onClose}
     >
       <div
+        ref={modalRef}
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-cream border border-oat shadow-xl p-6 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
@@ -115,6 +170,7 @@ export function ProductReviewModal({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close reviews modal"

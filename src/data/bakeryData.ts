@@ -32,7 +32,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'Our flagship 36-hour cold-fermented boule. Blistered mahogany crust, open custard-like crumb, and gentle lactic tang from stone-milled Oregon wheat.',
     category: 'Breads',
     tags: ['Sourdough', 'Vegan'],
-    image: '/images/products/house-country-sourdough.jpg',
+    image: '/images/products/house-country-sourdough.webp',
   },
   {
     id: 'sesame-spelt-batard',
@@ -42,7 +42,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'Whole-grain spelt folded into high-hydration sourdough and rolled in golden and black sesame seeds for a nutty, fragrant crust.',
     category: 'Breads',
     tags: ['Sourdough', 'Vegan'],
-    image: '/images/products/toasted-sesame-spelt-batard.jpg',
+    image: '/images/products/toasted-sesame-spelt-batard.webp',
   },
   {
     id: 'danish-seeded-rye',
@@ -52,7 +52,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'Dense, deeply malty dark rye packed with sunflower, flax, and pumpkin seeds. Thinly sliced for open-faced breakfasts and cheese boards.',
     category: 'Breads',
     tags: ['Sourdough', 'Vegan'],
-    image: '/images/products/danish-seeded-rye.jpg',
+    image: '/images/products/danish-seeded-rye.webp',
   },
   {
     id: 'rosemary-focaccia',
@@ -63,7 +63,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Breads',
     tags: ['Sourdough', 'Vegan'],
     soldOut: true,
-    image: '/images/products/rosemary-sea-salt-focaccia.jpg',
+    image: '/images/products/rosemary-sea-salt-focaccia.webp',
   },
   {
     id: 'garlic-cheddar-boule',
@@ -74,7 +74,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Breads',
     tags: ['Sourdough', 'Weekend Only'],
     weekendSpecial: true,
-    image: '/images/products/roasted-garlic-aged-cheddar-boule.jpg',
+    image: '/images/products/roasted-garlic-aged-cheddar-boule.webp',
   },
   {
     id: 'butter-croissant',
@@ -84,7 +84,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'Three-day laminated dough with pasture-raised cultured butter. Shattering honeycomb layers with a tender, rich interior.',
     category: 'Pastries',
     tags: ['Pastry'],
-    image: '/images/products/cultured-butter-croissant.jpg',
+    image: '/images/products/cultured-butter-croissant.webp',
   },
   {
     id: 'cardamom-bun',
@@ -94,7 +94,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'Hand-twisted brioche layered with freshly mortar-crushed green cardamom, brown sugar, and butter, finished with pearl sugar.',
     category: 'Pastries',
     tags: ['Pastry'],
-    image: '/images/products/swedish-cardamom-bun.jpg',
+    image: '/images/products/swedish-cardamom-bun.webp',
   },
   {
     id: 'pain-au-chocolat',
@@ -105,7 +105,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Pastries',
     tags: ['Pastry'],
     soldOut: true,
-    image: '/images/products/dark-chocolate-pain-au-chocolat.jpg',
+    image: '/images/products/dark-chocolate-pain-au-chocolat.webp',
   },
   {
     id: 'pear-hazelnut-galette',
@@ -116,7 +116,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Pastries',
     tags: ['Pastry', 'Contains Nuts', 'Weekend Only'],
     weekendSpecial: true,
-    image: '/images/products/brown-butter-pear-hazelnut-galette.jpg',
+    image: '/images/products/brown-butter-pear-hazelnut-galette.webp',
   },
   {
     id: 'blood-orange-almond-cake',
@@ -127,7 +127,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Pastries',
     tags: ['Pastry', 'Vegan', 'Contains Nuts', 'Weekend Only'],
     weekendSpecial: true,
-    image: '/images/products/olive-oil-blood-orange-almond-cake.jpg',
+    image: '/images/products/olive-oil-blood-orange-almond-cake.webp',
   },
 ];
 

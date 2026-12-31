@@ -29,7 +29,7 @@ export function StorySection() {
           <div className="lg:col-span-6 order-2 lg:order-1">
             <div className="rounded-2xl overflow-hidden border border-oat bg-linen shadow-sm">
               <img
-                src="/images/bakery-process.png"
+                src="/images/bakery-process.webp"
                 alt="Maren's flour-dusted hands shaping a sourdough boule beside linen-lined bannetons on a wooden bench"
                 className="w-full aspect-[4/3] object-cover"
               />
@@ -51,11 +51,10 @@ export function StorySection() {
                 spreadsheet built from Instagram DMs.
               </p>
               <p>
-                Next month we&apos;re opening our first small storefront on NE
-                Alder Street—a warm corner where neighbors can pick up a still-warm
-                country loaf on their morning walk, grab a cardamom bun, and
-                actually know what&apos;s coming out of the oven before it sells
-                out.
+                Now we&apos;ve opened our first neighborhood storefront on NE
+                Alder Street—a warm corner where you can pick up a still-warm
+                country loaf on your morning walk, grab a cardamom bun, and
+                know what&apos;s coming out of the oven before it sells out.
               </p>
               <p className="text-sm text-rye italic">
                 &ldquo;Good bread doesn&apos;t need tricks—just regional grain,

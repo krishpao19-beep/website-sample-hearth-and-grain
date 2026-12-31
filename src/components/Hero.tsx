@@ -109,7 +109,7 @@ export function Hero({ averageRating, reviewCount }: HeroProps) {
           <div className="lg:col-span-6">
             <div className="relative rounded-2xl overflow-hidden border border-oat bg-linen shadow-md">
               <img
-                src="/images/hero-sourdough.png"
+                src="/images/hero-sourdough.webp"
                 alt="Blistered country sourdough boule and freshly twisted Swedish cardamom buns on a flour-dusted oak counter"
                 className="w-full aspect-[16/10] object-cover"
               />

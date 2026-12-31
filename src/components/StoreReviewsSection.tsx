@@ -81,15 +81,14 @@ export function StoreReviewsSection({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-mono uppercase tracking-[0.18em] text-terracotta-accent">
-              Community &amp; Google Search Listing
+              Neighborhood Reviews
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-espresso tracking-tight">
               Bakery Rating &amp; Customer Feedback
             </h2>
             <p className="text-charcoal text-base">
-              Verified Schema.org <code className="font-mono text-xs bg-linen px-1.5 py-0.5 rounded">Bakery</code> &amp;{' '}
-              <code className="font-mono text-xs bg-linen px-1.5 py-0.5 rounded">AggregateRating</code>{' '}
-              metadata stays synced with customer reviews for Google Search &amp; Maps discovery.
+              Hear from our Portland neighbors&mdash;and let us know how your
+              latest loaf or morning pastry turned out.
             </p>
           </div>
         </div>
@@ -103,7 +102,7 @@ export function StoreReviewsSection({
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-sage-text bg-sage-bg px-2.5 py-0.5 rounded-full">
                     <MapPin className="w-3 h-3" aria-hidden="true" />
-                    <span>Google Maps Ready</span>
+                    <span>Google Rating</span>
                   </div>
                   <h3 className="font-serif text-xl font-semibold text-espresso pt-1">
                     {STORE_INFO.name}
@@ -254,7 +253,7 @@ export function StoreReviewsSection({
               {submitted && (
                 <p className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-text">
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Thank you! Store rating &amp; Schema.org data updated.</span>
+                  <span>Thank you! Your review is now live.</span>
                 </p>
               )}
 

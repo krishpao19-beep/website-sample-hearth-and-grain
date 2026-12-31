@@ -62,12 +62,3 @@ export interface PreOrderSubmission {
   total: number;
   createdAt: string;
 }
-
-export interface WholesaleInquiry {
-  businessName: string;
-  contactName: string;
-  email: string;
-  products: string[];
-  weeklyVolume: string;
-  notes: string;
-}

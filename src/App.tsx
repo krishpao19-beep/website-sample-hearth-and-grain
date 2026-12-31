@@ -13,8 +13,11 @@ import { MENU_ITEMS } from './data/bakeryData';
 import { ProductReview, StoreReview } from './types';
 import { syncBakeryJsonLd } from './utils/jsonLd';
 import {
+  MAX_ITEM_QTY,
+  loadOrderQuantities,
   loadProductReviews,
   loadStoreReviews,
+  saveOrderQuantities,
   saveProductReviews,
   saveStoreReviews,
 } from './utils/storage';
@@ -22,7 +25,19 @@ import {
 export function App() {
   const [orderQuantities, setOrderQuantities] = useState<
     Record<string, number>
-  >({});
+  >(() => {
+    const saved = loadOrderQuantities();
+    const validIds = new Set(
+      MENU_ITEMS.filter((m) => !m.soldOut).map((m) => m.id)
+    );
+    const filtered: Record<string, number> = {};
+    for (const [id, qty] of Object.entries(saved)) {
+      if (validIds.has(id) && qty > 0) {
+        filtered[id] = Math.min(MAX_ITEM_QTY, qty);
+      }
+    }
+    return filtered;
+  });
   const [productReviews, setProductReviews] = useState<ProductReview[]>(() =>
     loadProductReviews()
   );
@@ -34,6 +49,10 @@ export function App() {
   );
 
   useEffect(() => {
+    saveOrderQuantities(orderQuantities);
+  }, [orderQuantities]);
+
+  useEffect(() => {
     syncBakeryJsonLd(storeReviews, MENU_ITEMS, productReviews);
   }, [storeReviews, productReviews]);
 
@@ -42,7 +61,10 @@ export function App() {
     if (!item || item.soldOut) return;
 
     setOrderQuantities((prev) => {
-      const nextQty = Math.max(0, (prev[itemId] || 0) + delta);
+      const nextQty = Math.min(
+        MAX_ITEM_QTY,
+        Math.max(0, (prev[itemId] || 0) + delta)
+      );
       if (nextQty === 0) {
         const copy = { ...prev };
         delete copy[itemId];
@@ -129,6 +151,7 @@ export function App() {
           items={MENU_ITEMS}
           productReviews={productReviews}
           orderQuantities={orderQuantities}
+          maxQtyPerItem={MAX_ITEM_QTY}
           onUpdateQuantity={handleUpdateQuantity}
           onOpenReviewModal={setActiveReviewItemId}
         />
@@ -136,6 +159,7 @@ export function App() {
         <PreOrderSection
           items={MENU_ITEMS}
           orderQuantities={orderQuantities}
+          maxQtyPerItem={MAX_ITEM_QTY}
           onUpdateQuantity={handleUpdateQuantity}
           onClearOrder={handleClearOrder}
         />

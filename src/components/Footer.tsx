@@ -139,7 +139,7 @@ export function Footer() {
         <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-oat/80">
           <p>
             &copy; {new Date().getFullYear()} Hearth &amp; Grain Micro-Bakery.
-            Practice project storefront.
+            Baked with care in Portland, OR.
           </p>
           <p>418 NE Alder St, Portland, OR &middot; Open Wed–Sun, 7am–2pm</p>
         </div>

@@ -98,12 +98,22 @@ export function VisitWholesaleSection() {
 
             <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t border-oat/70 text-sm">
               <div className="flex items-center gap-2 text-charcoal">
-                <Phone className="w-4 h-4 text-rye" aria-hidden="true" />
-                <span>{STORE_INFO.phone}</span>
+                <Phone className="w-4 h-4 text-rye shrink-0" aria-hidden="true" />
+                <a
+                  href="tel:+15035550148"
+                  className="hover:text-terracotta hover:underline underline-offset-4 transition-colors"
+                >
+                  {STORE_INFO.phone}
+                </a>
               </div>
-              <div className="flex items-center gap-2 text-charcoal">
-                <Mail className="w-4 h-4 text-rye" aria-hidden="true" />
-                <span className="truncate">{STORE_INFO.email}</span>
+              <div className="flex items-center gap-2 text-charcoal min-w-0">
+                <Mail className="w-4 h-4 text-rye shrink-0" aria-hidden="true" />
+                <a
+                  href={`mailto:${STORE_INFO.email}`}
+                  className="truncate hover:text-terracotta hover:underline underline-offset-4 transition-colors"
+                >
+                  {STORE_INFO.email}
+                </a>
               </div>
             </div>
 

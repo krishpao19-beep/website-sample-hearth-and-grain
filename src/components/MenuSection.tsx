@@ -16,6 +16,7 @@ interface MenuSectionProps {
   orderQuantities: Record<string, number>;
   onUpdateQuantity: (itemId: string, delta: number) => void;
   onOpenReviewModal: (itemId: string) => void;
+  maxQtyPerItem?: number;
 }
 
 const FILTERS: MenuFilter[] = [
@@ -45,6 +46,7 @@ export function MenuSection({
   orderQuantities,
   onUpdateQuantity,
   onOpenReviewModal,
+  maxQtyPerItem = 8,
 }: MenuSectionProps) {
   const [activeFilter, setActiveFilter] = useState<MenuFilter>('All');
   const [hideSoldOut, setHideSoldOut] = useState(false);
@@ -178,18 +180,19 @@ export function MenuSection({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div
             className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0"
-            role="tablist"
+            role="group"
             aria-label="Filter menu by category or dietary tag"
           >
             {FILTERS.map((filter) => {
-              const count = items.filter((i) => matchesFilter(i, filter)).length;
+              const count = items.filter(
+                (i) => matchesFilter(i, filter) && (!hideSoldOut || !i.soldOut)
+              ).length;
               const isActive = activeFilter === filter;
               return (
                 <button
                   key={filter}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => setActiveFilter(filter)}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
@@ -260,16 +263,9 @@ export function MenuSection({
                   <div className="p-5 sm:p-6 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-serif text-xl font-semibold text-espresso">
-                            {item.name}
-                          </h3>
-                          {item.soldOut && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider bg-soldout-bg text-soldout-text border border-soldout-border font-semibold">
-                              Sold Out
-                            </span>
-                          )}
-                        </div>
+                        <h3 className="font-serif text-xl font-semibold text-espresso">
+                          {item.name}
+                        </h3>
                         <p className="text-xs font-mono uppercase tracking-wider text-rye">
                           {item.category}
                         </p>
@@ -362,8 +358,9 @@ export function MenuSection({
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.id, 1)}
+                        disabled={qty >= maxQtyPerItem}
                         aria-label={`Increase ${item.name} quantity`}
-                        className="w-7 h-7 rounded-full bg-terracotta hover:bg-terracotta-hover text-white flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-full bg-terracotta hover:bg-terracotta-hover text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   Check,
@@ -19,8 +19,16 @@ import {
 interface PreOrderSectionProps {
   items: MenuItem[];
   orderQuantities: Record<string, number>;
+  maxQtyPerItem?: number;
   onUpdateQuantity: (itemId: string, delta: number) => void;
   onClearOrder: () => void;
+}
+
+interface FieldErrors {
+  items?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
 }
 
 const PICKUP_WINDOWS: PickupWindow[] = [
@@ -29,39 +37,59 @@ const PICKUP_WINDOWS: PickupWindow[] = [
   '12:00–2:00 PM',
 ];
 
-function getNextWeekendDates(): { Saturday: string; Sunday: string } {
+function getNextWeekendDates(): {
+  Saturday: string;
+  Sunday: string;
+  defaultDay: PickupDay;
+} {
   const now = new Date();
   const day = now.getDay(); // 0=Sun .. 6=Sat
-  const daysToSat = (6 - day + 7) % 7 || 7;
+
   const sat = new Date(now);
-  sat.setDate(now.getDate() + daysToSat);
-  const sun = new Date(sat);
-  sun.setDate(sat.getDate() + 1);
+  const sun = new Date(now);
+
+  if (day === 0) {
+    // Visiting on Sunday: offer Sunday (today) and next Saturday
+    sat.setDate(now.getDate() + 6);
+  } else {
+    // Visiting Mon-Sat: offer Saturday (today if Sat) and Sunday (tomorrow if Sat)
+    const daysToSat = 6 - day;
+    sat.setDate(now.getDate() + daysToSat);
+    sun.setDate(now.getDate() + daysToSat + 1);
+  }
 
   const fmt = (d: Date) =>
     d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  return { Saturday: fmt(sat), Sunday: fmt(sun) };
+  return {
+    Saturday: fmt(sat),
+    Sunday: fmt(sun),
+    defaultDay: day === 0 ? 'Sunday' : 'Saturday',
+  };
 }
 
 export function PreOrderSection({
   items,
   orderQuantities,
+  maxQtyPerItem = 8,
   onUpdateQuantity,
   onClearOrder,
 }: PreOrderSectionProps) {
   const weekendDates = useMemo(() => getNextWeekendDates(), []);
-  const [pickupDay, setPickupDay] = useState<PickupDay>('Saturday');
+  const [pickupDay, setPickupDay] = useState<PickupDay>(
+    () => weekendDates.defaultDay
+  );
   const [pickupWindow, setPickupWindow] =
     useState<PickupWindow>('8:00–10:00 AM');
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
-  const [errors, setErrors] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [confirmation, setConfirmation] = useState<PreOrderSubmission | null>(
     null
   );
   const [copiedRef, setCopiedRef] = useState(false);
+  const confirmationRef = useRef<HTMLDivElement>(null);
 
   const selectedItems = useMemo(
     () =>
@@ -81,34 +109,50 @@ export function PreOrderSection({
     0
   );
 
-  const validate = (): string[] => {
-    const errs: string[] = [];
+  const validate = (): FieldErrors => {
+    const errs: FieldErrors = {};
     if (selectedItems.length === 0) {
-      errs.push('Please select at least one loaf or pastry to reserve.');
+      errs.items = 'Please select at least one loaf or pastry to reserve.';
     }
     if (customerName.trim().length < 2) {
-      errs.push('Please enter your full name for the pickup shelf.');
+      errs.name = 'Please enter your full name for the pickup shelf.';
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(customerEmail.trim())) {
-      errs.push('Please enter a valid email address.');
+      errs.email = 'Please enter a valid email address.';
     }
     const digits = customerPhone.replace(/\D/g, '');
     if (digits.length < 10) {
-      errs.push('Please enter a valid 10-digit phone number.');
+      errs.phone = 'Please enter a valid 10-digit phone number.';
     }
     return errs;
   };
 
+  useEffect(() => {
+    if (selectedItems.length > 0 && fieldErrors.items) {
+      setFieldErrors((prev) => ({ ...prev, items: undefined }));
+    }
+  }, [selectedItems.length, fieldErrors.items]);
+
+  useEffect(() => {
+    if (confirmation && confirmationRef.current) {
+      confirmationRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      confirmationRef.current.focus({ preventScroll: true });
+    }
+  }, [confirmation]);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const validationErrors = validate();
-    if (validationErrors.length > 0) {
-      setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
       return;
     }
 
-    setErrors([]);
+    setFieldErrors({});
     const prefix = pickupDay === 'Saturday' ? 'SAT' : 'SUN';
     const randomCode = Math.floor(1000 + Math.random() * 9000);
     const submission: PreOrderSubmission = {
@@ -164,7 +208,9 @@ export function PreOrderSection({
 
         {confirmation ? (
           <div
-            className="max-w-2xl rounded-2xl bg-white border border-oat shadow-sm p-6 sm:p-8 space-y-6 animate-fade-up"
+            ref={confirmationRef}
+            tabIndex={-1}
+            className="max-w-2xl rounded-2xl bg-white border border-oat shadow-sm p-6 sm:p-8 space-y-6 animate-fade-up focus:outline-none"
             aria-live="polite"
           >
             <div className="flex items-start gap-3.5">
@@ -179,12 +225,12 @@ export function PreOrderSection({
                   We&apos;ve set your bake aside, {confirmation.customerName}!
                 </h3>
                 <p className="text-sm text-charcoal">
-                  Show your reference code at the express pickup shelf. A
-                  summary would be sent to{' '}
+                  Show your reference code at the express pickup shelf. We&apos;ve
+                  saved your reservation under{' '}
                   <span className="font-medium text-espresso">
                     {confirmation.customerEmail}
-                  </span>{' '}
-                  in production.
+                  </span>
+                  .
                 </p>
               </div>
             </div>
@@ -238,6 +284,15 @@ export function PreOrderSection({
               </div>
             </div>
 
+            {confirmation.notes && (
+              <div className="rounded-xl border border-oat/80 bg-cream/60 p-3.5 space-y-1 text-sm">
+                <p className="text-xs font-mono uppercase tracking-wider text-rye">
+                  Pickup Note
+                </p>
+                <p className="text-espresso">{confirmation.notes}</p>
+              </div>
+            )}
+
             <div className="space-y-2 border-t border-oat pt-4">
               <p className="text-xs font-mono uppercase tracking-wider text-rye">
                 Reserved Items
@@ -289,10 +344,15 @@ export function PreOrderSection({
             <div className="lg:col-span-7 space-y-6">
               {/* Step 1: Select Items */}
               <div className="rounded-2xl bg-white border border-oat p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-xl font-semibold text-espresso">
-                    1. Choose Your Loaves &amp; Pastries
-                  </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <h3 className="font-serif text-xl font-semibold text-espresso">
+                      1. Choose Your Loaves &amp; Pastries
+                    </h3>
+                    <span className="text-xs text-rye">
+                      (max {maxQtyPerItem} per item)
+                    </span>
+                  </div>
                   <span className="text-xs font-mono text-rye">
                     {selectedItems.reduce((s, i) => s + i.quantity, 0)} selected
                   </span>
@@ -359,8 +419,9 @@ export function PreOrderSection({
                             <button
                               type="button"
                               onClick={() => onUpdateQuantity(item.id, 1)}
+                              disabled={qty >= maxQtyPerItem}
                               aria-label={`Increase ${item.name} quantity`}
-                              className="w-8 h-8 rounded-full border border-terracotta bg-terracotta hover:bg-terracotta-hover text-white flex items-center justify-center transition-colors cursor-pointer"
+                              className="w-8 h-8 rounded-full border border-terracotta bg-terracotta hover:bg-terracotta-hover disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -450,10 +511,34 @@ export function PreOrderSection({
                       type="text"
                       required
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        if (fieldErrors.name) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            name: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={
+                        fieldErrors.name ? 'po-name-error' : undefined
+                      }
                       placeholder="Alex Rivera"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-oat bg-cream/50 text-sm text-espresso placeholder:text-rye/70"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border bg-cream/50 text-sm text-espresso placeholder:text-rye/70 ${
+                        fieldErrors.name
+                          ? 'border-red-600 focus:border-red-600'
+                          : 'border-oat'
+                      }`}
                     />
+                    {fieldErrors.name && (
+                      <p
+                        id="po-name-error"
+                        className="mt-1 text-xs text-red-600"
+                      >
+                        {fieldErrors.name}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -468,10 +553,34 @@ export function PreOrderSection({
                       type="tel"
                       required
                       value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      onChange={(e) => {
+                        setCustomerPhone(e.target.value);
+                        if (fieldErrors.phone) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            phone: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={
+                        fieldErrors.phone ? 'po-phone-error' : undefined
+                      }
                       placeholder="(503) 555-0199"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-oat bg-cream/50 text-sm text-espresso placeholder:text-rye/70"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border bg-cream/50 text-sm text-espresso placeholder:text-rye/70 ${
+                        fieldErrors.phone
+                          ? 'border-red-600 focus:border-red-600'
+                          : 'border-oat'
+                      }`}
                     />
+                    {fieldErrors.phone && (
+                      <p
+                        id="po-phone-error"
+                        className="mt-1 text-xs text-red-600"
+                      >
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -487,10 +596,34 @@ export function PreOrderSection({
                     type="email"
                     required
                     value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    onChange={(e) => {
+                      setCustomerEmail(e.target.value);
+                      if (fieldErrors.email) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          email: undefined,
+                        }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={
+                      fieldErrors.email ? 'po-email-error' : undefined
+                    }
                     placeholder="alex@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-oat bg-cream/50 text-sm text-espresso placeholder:text-rye/70"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-cream/50 text-sm text-espresso placeholder:text-rye/70 ${
+                      fieldErrors.email
+                        ? 'border-red-600 focus:border-red-600'
+                        : 'border-oat'
+                    }`}
                   />
+                  {fieldErrors.email && (
+                    <p
+                      id="po-email-error"
+                      className="mt-1 text-xs text-red-600"
+                    >
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -571,12 +704,17 @@ export function PreOrderSection({
                   </div>
                 </div>
 
-                {errors.length > 0 && (
+                {(fieldErrors.items ||
+                  fieldErrors.name ||
+                  fieldErrors.email ||
+                  fieldErrors.phone) && (
                   <div
                     role="alert"
                     className="rounded-xl bg-terracotta/10 border border-terracotta/30 p-3.5 space-y-1"
                   >
-                    {errors.map((err) => (
+                    {(
+                      Object.values(fieldErrors).filter(Boolean) as string[]
+                    ).map((err) => (
                       <p
                         key={err}
                         className="text-xs font-medium text-terracotta"
