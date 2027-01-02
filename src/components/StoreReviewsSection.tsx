@@ -270,13 +270,12 @@ export function StoreReviewsSection({
           <div className="lg:col-span-7 space-y-5">
             <div
               className="inline-flex p-1 rounded-full bg-linen border border-oat"
-              role="tablist"
+              role="group"
               aria-label="Review categories"
             >
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'store'}
+                aria-pressed={activeTab === 'store'}
                 onClick={() => setActiveTab('store')}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                   activeTab === 'store'
@@ -288,8 +287,7 @@ export function StoreReviewsSection({
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'products'}
+                aria-pressed={activeTab === 'products'}
                 onClick={() => setActiveTab('products')}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                   activeTab === 'products'
